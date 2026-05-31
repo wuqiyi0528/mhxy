@@ -1,0 +1,152 @@
+<view class="container">
+  <!-- 右上角导航栏：跳转到查询页 -->
+  <view class="nav-bar">
+    <navigator url="/pages/query/query" class="nav-link" style="position: relative; left: 256rpx; top: 81rpx">🔍 查询成交价</navigator>
+  </view>
+
+  <view class="title">灵饰录入</view>
+
+  <!-- 部位、等级、名称 -->
+  <view class="card">
+    <view class="section-title">📌 部位与等级</view>
+    <view class="row">
+      <view class="col flex-1">
+        <text class="label">部位</text>
+        <picker mode="selector" range="{{positionList}}" value="{{positionIndex}}" bindchange="onPositionChange">
+          <view class="picker">{{positionList[positionIndex]}}</view>
+        </picker>
+      </view>
+      <view class="col flex-1">
+        <text class="label">等级</text>
+        <picker mode="selector" range="{{levelList}}" value="{{levelIndex}}" bindchange="onLevelChange">
+          <view class="picker">{{levelList[levelIndex] == 0 ? '请选择' : levelList[levelIndex] + '级'}}</view>
+        </picker>
+      </view>
+      <view class="col flex-2">
+        <text class="label">装备名称</text>
+        <input class="input" value="{{equipName}}" bindinput="onNameInput" placeholder="自动联想，可手动修改" />
+      </view>
+    </view>
+  </view>
+
+  <!-- 主属性 -->
+  <view class="card">
+    <view class="section-title">📐 主属性</view>
+    <block wx:if="{{mainTypeList.length > 1}}">
+      <view class="row">
+        <view class="col flex-1">
+          <text class="label">类型</text>
+          <picker mode="selector" range="{{mainTypeList}}" value="{{mainTypeIndex}}" bindchange="onMainTypeChange">
+            <view class="picker">{{mainTypeList[mainTypeIndex]}}</view>
+          </picker>
+        </view>
+        <view class="col flex-1">
+          <text class="label">{{mainTypeList[mainTypeIndex]}} 数值</text>
+          <input class="input" type="digit" value="{{mainValue}}" bindinput="onMainValueInput" placeholder="0" />
+        </view>
+      </view>
+    </block>
+    <block wx:else>
+      <view class="row">
+        <view class="col flex-1">
+          <text class="label">速度</text>
+          <input class="input" type="digit" value="{{mainValue}}" bindinput="onMainValueInput" placeholder="0" />
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <!-- 附加属性 -->
+  <view class="card">
+    <view class="section-title">📋 附加属性</view>
+    <view class="row">
+      <view class="col flex-1">
+        <text class="label">条数</text>
+        <picker mode="selector" range="{{attrCountList}}" value="{{attrCountIndex}}" bindchange="onAttrCountChange">
+          <view class="picker">{{attrCountList[attrCountIndex]}} 条</view>
+        </picker>
+      </view>
+    </view>
+    <block wx:for="{{attrRows}}" wx:key="idx">
+      <view class="row">
+        <view class="col flex-2">
+          <text class="label">属性名 {{index+1}}</text>
+          <picker mode="selector" range="{{attrOptions}}" value="{{item.typeIndex}}" bindchange="onAttrTypeChange" data-index="{{index}}">
+            <view class="picker">{{attrOptions[item.typeIndex]}}</view>
+          </picker>
+          <block wx:if="{{attrOptions[item.typeIndex] == '其他（手动输入）'}}">
+            <input class="input" value="{{item.customName}}" bindinput="onAttrCustomInput" data-index="{{index}}" placeholder="请输入属性名" />
+          </block>
+        </view>
+        <view class="col flex-1">
+          <text class="label">数值 {{index+1}}</text>
+          <input class="input" type="digit" value="{{item.value}}" bindinput="onAttrValueInput" data-index="{{index}}" placeholder="0" />
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <!-- 精炼等级 -->
+  <view class="card">
+    <view class="section-title">🔮 精炼等级</view>
+    <view class="row">
+      <view class="col flex-1">
+        <text class="label">星辉石等级</text>
+        <picker mode="selector" range="{{starLevelList}}" value="{{starLevelIndex}}" bindchange="onStarLevelChange">
+          <view class="picker">{{starLevelList[starLevelIndex]}} 级</view>
+        </picker>
+      </view>
+      <view class="col flex-1" style="justify-content: center;">
+        <text class="label">当前精炼等级：{{starLevelList[starLevelIndex]}} 级</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 套装效果 -->
+  <view class="card">
+    <view class="section-title">✨ 套装效果</view>
+    <view class="row">
+      <view class="col flex-1">
+        <text class="label">套装名称</text>
+        <input class="input" value="{{setEffect}}" bindinput="onSetEffectInput" placeholder="如：锐不可当（无套装留空）" />
+      </view>
+    </view>
+    <view class="desc">梦幻西游灵饰套装包括锐不可当、心源、健步如飞、回春之术等，对最终估价有显著影响</view>
+  </view>
+
+  <!-- 来源信息 -->
+  <view class="card">
+    <view class="section-title">📌 来源信息</view>
+    <view class="row">
+      <view class="col flex-1">
+        <text class="label">服务器</text>
+        <input class="input" value="{{server}}" bindinput="onServerInput" placeholder="未知" />
+      </view>
+      <view class="col flex-1">
+        <text class="label">制造者</text>
+        <input class="input" value="{{maker}}" bindinput="onMakerInput" placeholder="未知" />
+      </view>
+    </view>
+  </view>
+
+  <!-- 成交价格 -->
+  <view class="card">
+    <view class="section-title">💰 成交价格</view>
+    <view class="row">
+      <view class="col flex-1">
+        <text class="label">成交价格（元）</text>
+        <input class="input" type="digit" value="{{price}}" bindinput="onPriceInput" placeholder="0" />
+      </view>
+      <view class="col flex-1">
+        <text class="label">成交日期</text>
+        <picker mode="date" value="{{tradeDate}}" bindchange="onDateChange">
+          <view class="picker">{{tradeDate || '请选择日期'}}</view>
+        </picker>
+      </view>
+    </view>
+    <view wx:if="{{price > 0}}" class="info-text">当前录入成交价：{{price}} 元</view>
+  </view>
+
+  <!-- 提交按钮 -->
+  <button class="submit-btn" bindtap="submitForm">📥 存入数据库</button>
+</view>

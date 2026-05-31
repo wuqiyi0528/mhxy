@@ -1,0 +1,71 @@
+<view class="container">
+  <!-- 顶部导航：返回录入 -->
+  <view class="nav-bar">
+    <navigator url="/pages/input/input" class="nav-link">📝 录入新灵饰</navigator>
+  </view>
+
+  <view class="title">灵饰成交价查询</view>
+
+  <!-- 筛选条件 -->
+  <view class="card">
+    <view class="section-title">🔎 筛选条件</view>
+    <view class="row">
+      <view class="col flex-1">
+        <text class="label">部位</text>
+        <picker mode="selector" range="{{positionOptions}}" value="{{positionIndex}}" bindchange="onPositionFilterChange">
+          <view class="picker">{{positionOptions[positionIndex]}}</view>
+        </picker>
+      </view>
+      <view class="col flex-1">
+        <text class="label">等级</text>
+        <picker mode="selector" range="{{levelOptions}}" value="{{levelIndex}}" bindchange="onLevelFilterChange">
+          <view class="picker">{{levelOptions[levelIndex] == 0 ? '全部' : levelOptions[levelIndex] + '级'}}</view>
+        </picker>
+      </view>
+    </view>
+    <view class="row">
+      <view class="col flex-1">
+        <text class="label">服务器（模糊搜索）</text>
+        <input class="input" value="{{serverFilter}}" bindinput="onServerFilterInput" placeholder="如：青花瓷" />
+      </view>
+    </view>
+    <view class="row">
+      <view class="col flex-1">
+        <text class="label">最低价格（元）</text>
+        <input class="input" type="digit" value="{{minPrice}}" bindinput="onMinPriceInput" placeholder="0" />
+      </view>
+      <view class="col flex-1">
+        <text class="label">最高价格（元）</text>
+        <input class="input" type="digit" value="{{maxPrice}}" bindinput="onMaxPriceInput" placeholder="0" />
+      </view>
+    </view>
+    <view class="desc">💡 服务器支持模糊搜索，留空不限。价格范围 0 表示不限制。</view>
+    <button class="query-btn" bindtap="doQuery">🔍 开始查询</button>
+  </view>
+
+  <!-- 查询结果 -->
+  <view class="result-area">
+    <block wx:if="{{hasQueried}}">
+      <block wx:if="{{results.length > 0}}">
+        <view class="result-count">找到 {{results.length}} 条记录</view>
+        <block wx:for="{{results}}" wx:key="idx">
+          <view class="card result-card">
+            <view class="section-title">🛡️ 第{{index + 1}}条</view>
+            <block wx:for="{{item.fields}}" wx:for-item="field" wx:key="label">
+              <view class="result-row">
+                <text class="result-label">{{field.label}}</text>
+                <text class="result-value">{{field.value}}</text>
+              </view>
+            </block>
+          </view>
+        </block>
+      </block>
+      <block wx:else>
+        <view class="empty-tip">未找到符合条件的灵饰记录</view>
+      </block>
+    </block>
+    <block wx:else>
+      <view class="idle-tip">设置筛选条件后点击“开始查询”</view>
+    </block>
+  </view>
+</view>
